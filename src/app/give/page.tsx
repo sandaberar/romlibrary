@@ -14,6 +14,7 @@ const CATEGORIES = [
   "Science",
   "Philosophy",
   "Cooking",
+  "Other",
 ];
 
 export default function GivePage() {
