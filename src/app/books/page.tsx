@@ -31,6 +31,7 @@ const GENRES = [
   "Science",
   "Philosophy",
   "Cooking",
+  "Other",
 ];
 
 type SortOption = "title" | "author" | "genre" | "area" | "date";
