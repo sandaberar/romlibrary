@@ -276,12 +276,10 @@ export default function BooksPage() {
       const from = (page - 1) * PAGE_SIZE;
       const to = from + PAGE_SIZE - 1;
 
-      let query = supabase
-        .from("books")
-        .select(
-          "id,title,author,publication_year,language,category,description,available_now,copies_total,area_id,created_at,owner_user_id",
-          { count: "exact" }
-        );
+      const fields =
+        "id,title,author,publication_year,language,category,description,available_now,copies_total,area_id,created_at,owner_user_id";
+      const columns = sortBy === "area" ? fields + ",areas(name,state)" : fields;
+      let query = supabase.from("books").select(columns, { count: "exact" });
 
       // Apply filters
       if (onlyAvailable) query = query.eq("available_now", true);
@@ -302,7 +300,12 @@ export default function BooksPage() {
       } else if (sortBy === "genre") {
         query = query.order("category", { ascending: true });
       } else if (sortBy === "area") {
-        query = query.order("area_id", { ascending: true });
+        // Sort before pagination so the order continues across pages.
+        query = query
+          .order("areas(name)", { nullsFirst: false })
+          .order("areas(state)", { nullsFirst: false })
+          .order("title")
+          .order("id");
       } else {
         // date (default)
         query = query.order("created_at", { ascending: false });
@@ -310,7 +313,8 @@ export default function BooksPage() {
 
       const { data, error, count } = await query
         .range(from, to)
-        .abortSignal(controller.signal);
+        .abortSignal(controller.signal)
+        .overrideTypes<Book[], { merge: false }>();
 
       if (controller.signal.aborted) return;
       if (error) {
