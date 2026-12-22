@@ -356,7 +356,7 @@ export default function BooksPage() {
   const isBookOwner = detailsPanel.book && userId && detailsPanel.book.owner_user_id === userId;
 
   return (
-    <main style={{ padding: 24, maxWidth: 1200, margin: "0 auto" }}>
+    <main className="p-4 sm:p-6 wrap-anywhere max-sm:[&_button]:min-h-11" style={{ maxWidth: 1200, margin: "0 auto" }}>
       <header
         style={{
           display: "flex",
@@ -380,16 +380,8 @@ export default function BooksPage() {
         </nav>
       </header>
 
-      <section
-        style={{
-          marginTop: 16,
-          display: "grid",
-          gap: 12,
-          gridTemplateColumns: "1fr 180px 180px 180px 180px",
-          alignItems: "end",
-        }}
-      >
-        <label style={{ color: "#111" }}>
+      <section className="mt-4 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_repeat(4,180px)] [&_label]:min-w-0 [&_select]:min-h-11">
+        <label className="sm:col-span-2 lg:col-span-1" style={{ color: "#111" }}>
           Search (Title or Author)
           <input
             value={q}
@@ -474,7 +466,7 @@ export default function BooksPage() {
           </select>
         </label>
 
-        <label style={{ display: "flex", gap: 8, alignItems: "center", color: "#111" }}>
+        <label className="min-h-11" style={{ display: "flex", gap: 8, alignItems: "center", color: "#111" }}>
           <input
             type="checkbox"
             checked={onlyAvailable}
@@ -503,14 +495,14 @@ export default function BooksPage() {
 
       {/* Table view */}
       <section hidden={loading || !!error} style={{ marginTop: 16, overflowX: "auto" }}>
-        <table
+        <table className="max-sm:block"
           style={{
             width: "100%",
             borderCollapse: "collapse",
             fontSize: 14,
           }}
         >
-          <thead>
+          <thead className="max-sm:sr-only">
             <tr style={{ borderBottom: "2px solid #111" }}>
               <th style={{ textAlign: "left", padding: "12px 8px", color: "#111", fontWeight: 800 }}>
                 Title
@@ -529,27 +521,28 @@ export default function BooksPage() {
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-sm:grid max-sm:gap-3">
             {books.map((b) => (
               <tr
                 key={b.id}
+                className="max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:rounded-xl max-sm:border max-sm:border-gray-200 max-sm:p-2"
                 style={{
                   borderBottom: "1px solid #eee",
                   backgroundColor: b.available_now ? "#fff" : "#fafafa",
                 }}
               >
-                <td style={{ padding: "12px 8px", color: "#111" }}>
+                <td className="max-sm:col-span-2 max-sm:text-lg" style={{ padding: "12px 8px", color: "#111" }}>
                   <div style={{ fontWeight: 700 }}>{b.title}</div>
                   {b.publication_year && (
                     <div style={{ fontSize: 12, color: "#999" }}>({b.publication_year})</div>
                   )}
                 </td>
-                <td style={{ padding: "12px 8px", color: "#555" }}>{b.author}</td>
+                <td className="max-sm:col-span-2" style={{ padding: "12px 8px", color: "#555" }}>{b.author}</td>
                 <td style={{ padding: "12px 8px", color: "#555" }}>{b.category}</td>
                 <td style={{ padding: "12px 8px", color: b.available_now ? "green" : "#999" }}>
                   {b.available_now ? "Available" : "Not available"}
                 </td>
-                <td style={{ padding: "12px 8px", textAlign: "center" }}>
+                <td className="max-sm:col-span-2 max-sm:flex max-sm:flex-wrap max-sm:gap-1 max-sm:[&>*]:flex-1" style={{ padding: "12px 8px", textAlign: "center" }}>
                   <button
                     onClick={() => setDetailsPanel({ open: true, book: b, isEditing: false, editData: null, isSaving: false })}
                     style={{
@@ -618,8 +611,8 @@ export default function BooksPage() {
                   ) : (
                     <a
                       href="/login"
+                      className="inline-flex min-h-11 items-center justify-center sm:inline-block sm:min-h-0"
                       style={{
-                        display: "inline-block",
                         padding: "6px 12px",
                         borderRadius: 6,
                         border: "1px solid #ddd",
@@ -706,6 +699,7 @@ export default function BooksPage() {
           }}
         >
           <div
+            className="min-w-0 max-h-[90dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
             style={{
               width: "min(600px, 100%)",
@@ -714,11 +708,9 @@ export default function BooksPage() {
               border: "1px solid #eee",
               padding: 24,
               boxShadow: "0 20px 60px rgba(0,0,0,.25)",
-              maxHeight: "90vh",
-              overflowY: "auto",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginBottom: 16 }}>
+            <div className="items-start [&>button]:shrink-0" style={{ display: "flex", justifyContent: "space-between", gap: 12, marginBottom: 16 }}>
               <div>
                 <h2 style={{ margin: 0, fontSize: 22, fontWeight: 900, color: "#111" }}>
                   {detailsPanel.isEditing ? "Edit Book" : detailsPanel.book.title}
@@ -910,7 +902,7 @@ export default function BooksPage() {
                   </label>
                 </div>
 
-                <div style={{ display: "flex", gap: 10, marginTop: 20, borderTop: "1px solid #eee", paddingTop: 16 }}>
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20, borderTop: "1px solid #eee", paddingTop: 16 }}>
                   <button
                     onClick={saveEdit}
                     disabled={detailsPanel.isSaving}
@@ -1091,6 +1083,7 @@ export default function BooksPage() {
           }}
         >
           <div
+            className="min-w-0 max-h-[90dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
             style={{
               width: "min(560px, 100%)",
@@ -1101,7 +1094,7 @@ export default function BooksPage() {
               boxShadow: "0 20px 60px rgba(0,0,0,.25)",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+            <div className="items-start [&>button]:shrink-0" style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
               <div>
                 <div style={{ fontWeight: 900, fontSize: 18, color: "#111" }}>Request info</div>
                 <div style={{ marginTop: 4, color: "#555" }}>
