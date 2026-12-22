@@ -68,7 +68,9 @@ export default function BooksPage() {
 
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [retry, setRetry] = useState(0);
+  const [areaError, setAreaError] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [requestPanel, setRequestPanel] = useState<RequestPanelState>({
@@ -234,15 +236,6 @@ export default function BooksPage() {
       const { data } = await supabase.auth.getUser();
       setUserEmail(data.user?.email ?? null);
       setUserId(data.user?.id ?? null);
-
-      const { data: areasData, error: areasErr } = await supabase
-        .from("areas")
-        .select("id,name,state")
-        .eq("is_active", true)
-        .order("name");
-
-      if (areasErr) setError(areasErr.message);
-      else setAreas((areasData ?? []) as Area[]);
     })();
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -254,7 +247,29 @@ export default function BooksPage() {
   }, []);
 
   useEffect(() => {
-    (async () => {
+    const controller = new AbortController();
+
+    async function loadAreas() {
+      const { data, error } = await supabase
+        .from("areas")
+        .select("id,name,state")
+        .eq("is_active", true)
+        .order("name")
+        .abortSignal(controller.signal);
+
+      if (controller.signal.aborted) return;
+      setAreaError(Boolean(error));
+      if (!error) setAreas(data ?? []);
+    }
+
+    loadAreas();
+    return () => controller.abort();
+  }, [retry]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadBooks() {
       setLoading(true);
       setError(null);
 
@@ -293,20 +308,23 @@ export default function BooksPage() {
         query = query.order("created_at", { ascending: false });
       }
 
-      query = query.range(from, to);
+      const { data, error, count } = await query
+        .range(from, to)
+        .abortSignal(controller.signal);
 
-      const { data, error, count } = await query;
-
+      if (controller.signal.aborted) return;
       if (error) {
-        setError(error.message);
+        setError("Couldn’t load the books.");
       } else {
-        setBooks((data ?? []) as Book[]);
+        setBooks(data ?? []);
         setTotal(count ?? 0);
       }
-
       setLoading(false);
-    })();
-  }, [q, areaId, genre, onlyAvailable, page, sortBy]);
+    }
+
+    loadBooks();
+    return () => controller.abort();
+  }, [q, areaId, genre, onlyAvailable, page, sortBy, retry]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -469,18 +487,22 @@ export default function BooksPage() {
         </label>
       </section>
 
-      <div style={{ marginTop: 10, color: "#666", fontSize: 13 }}>
-        {loading ? "Loading…" : `${total} result(s)`} {!userEmail ? "• Login to request" : ""}
+      <div role="status" style={{ marginTop: 10, fontSize: 13 }}>
+        {loading ? "Loading books…" : !error && `${total} ${total === 1 ? "result" : "results"}`}
+        {!userEmail && !error && " • Log in to request a book"}
       </div>
 
-      {error ? (
-        <pre style={{ marginTop: 12, whiteSpace: "pre-wrap", color: "crimson" }}>
-          {error}
-        </pre>
-      ) : null}
+      {(error || areaError) && (
+        <div role="alert" style={{ marginTop: 12 }}>
+          {error || "Couldn’t load the area filter."}{" "}
+          <button onClick={() => setRetry((n) => n + 1)} style={{ textDecoration: "underline" }}>
+            Try again
+          </button>
+        </div>
+      )}
 
       {/* Table view */}
-      <section style={{ marginTop: 16, overflowX: "auto" }}>
+      <section hidden={loading || !!error} style={{ marginTop: 16, overflowX: "auto" }}>
         <table
           style={{
             width: "100%",
@@ -627,7 +649,7 @@ export default function BooksPage() {
       {/* Pagination */}
       <footer
         style={{
-          display: "flex",
+          display: loading || error || totalPages === 1 ? "none" : "flex",
           gap: 8,
           marginTop: 18,
           alignItems: "center",
@@ -1147,7 +1169,7 @@ export default function BooksPage() {
                   </div>
 
                   <p style={{ marginTop: 12, color: "#666", fontSize: 13 }}>
-                    If "Open email app" doesn't work on this device, copy the email and send
+                    If &quot;Open email app&quot; doesn&apos;t work on this device, copy the email and send
                     the request from Gmail/Outlook/webmail.
                   </p>
                 </>
