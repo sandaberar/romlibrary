@@ -360,7 +360,40 @@ export default function BooksPage() {
   const isBookOwner = detailsPanel.book && userId && detailsPanel.book.owner_user_id === userId;
 
   return (
-    <main className="p-4 sm:p-6 wrap-anywhere max-sm:[&_button]:min-h-11" style={{ maxWidth: 1200, margin: "0 auto" }}>
+    <main className="book-catalog p-4 sm:p-6 wrap-anywhere max-sm:[&_button]:min-h-11" style={{ maxWidth: 1200, margin: "0 auto" }}>
+      <style>{`
+        .book-catalog {
+          --surface: #fff;
+          --secondary: #f5f5f5;
+          --line: #d4d4d4;
+          --muted: #595959;
+          --available: #166534;
+          --danger: #b91c1c;
+          --edit: #92400e;
+        }
+
+        @media (prefers-color-scheme: dark) {
+          .book-catalog {
+            color-scheme: dark;
+            --surface: #191919;
+            --secondary: #292929;
+            --line: #525252;
+            --muted: #bfbfbf;
+            --available: #86efac;
+            --danger: #fca5a5;
+            --edit: #fcd34d;
+          }
+        }
+
+        .book-catalog :is(input:not([type="checkbox"]), select, textarea) {
+          background: var(--surface);
+          border: 1px solid #808080;
+        }
+
+        .book-catalog input::placeholder {
+          color: var(--muted);
+        }
+      `}</style>
       <header
         style={{
           display: "flex",
@@ -371,21 +404,21 @@ export default function BooksPage() {
         }}
       >
         <div>
-          <h1 style={{ margin: 0, fontSize: 34, fontWeight: 900, letterSpacing: -0.4, color: "#111" }}>
+          <h1 style={{ margin: 0, fontSize: 34, fontWeight: 900, letterSpacing: -0.4, color: "var(--foreground)" }}>
             Books
           </h1>
-          <p style={{ marginTop: 6, color: "#555" }}>
+          <p style={{ marginTop: 6, color: "var(--muted)" }}>
             Search, filter, and sort books in our library.
           </p>
         </div>
-        <nav style={{ color: "#666" }}>
+        <nav style={{ color: "var(--muted)" }}>
           <a href="/">Home</a> • <a href="/give">Give a book</a> •{" "}
           <a href="/admin/home">Admin</a>
         </nav>
       </header>
 
       <section className="mt-4 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_repeat(4,180px)] [&_label]:min-w-0 [&_select]:min-h-11">
-        <label className="sm:col-span-2 lg:col-span-1" style={{ color: "#111" }}>
+        <label className="sm:col-span-2 lg:col-span-1" style={{ color: "var(--foreground)" }}>
           Search (Title or Author)
           <input
             value={q}
@@ -396,13 +429,12 @@ export default function BooksPage() {
               width: "100%",
               padding: 10,
               borderRadius: 10,
-              border: "1px solid #ddd",
-              color: "#111",
+              color: "var(--foreground)",
             }}
           />
         </label>
 
-        <label style={{ color: "#111" }}>
+        <label style={{ color: "var(--foreground)" }}>
           Area
           <select
             value={areaId}
@@ -412,8 +444,7 @@ export default function BooksPage() {
               width: "100%",
               padding: 10,
               borderRadius: 10,
-              border: "1px solid #ddd",
-              color: "#111",
+              color: "var(--foreground)",
             }}
           >
             <option value="all">All areas</option>
@@ -425,7 +456,7 @@ export default function BooksPage() {
           </select>
         </label>
 
-        <label style={{ color: "#111" }}>
+        <label style={{ color: "var(--foreground)" }}>
           Genre
           <select
             value={genre}
@@ -435,8 +466,7 @@ export default function BooksPage() {
               width: "100%",
               padding: 10,
               borderRadius: 10,
-              border: "1px solid #ddd",
-              color: "#111",
+              color: "var(--foreground)",
             }}
           >
             <option value="all">All genres</option>
@@ -448,7 +478,7 @@ export default function BooksPage() {
           </select>
         </label>
 
-        <label style={{ color: "#111" }}>
+        <label style={{ color: "var(--foreground)" }}>
           Sort by
           <select
             value={sortBy}
@@ -458,8 +488,7 @@ export default function BooksPage() {
               width: "100%",
               padding: 10,
               borderRadius: 10,
-              border: "1px solid #ddd",
-              color: "#111",
+              color: "var(--foreground)",
             }}
           >
             <option value="date">Newest first</option>
@@ -470,7 +499,7 @@ export default function BooksPage() {
           </select>
         </label>
 
-        <label className="min-h-11" style={{ display: "flex", gap: 8, alignItems: "center", color: "#111" }}>
+        <label className="min-h-11" style={{ display: "flex", gap: 8, alignItems: "center", color: "var(--foreground)" }}>
           <input
             type="checkbox"
             checked={onlyAvailable}
@@ -507,20 +536,20 @@ export default function BooksPage() {
           }}
         >
           <thead className="max-sm:sr-only">
-            <tr style={{ borderBottom: "2px solid #111" }}>
-              <th style={{ textAlign: "left", padding: "12px 8px", color: "#111", fontWeight: 800 }}>
+            <tr style={{ borderBottom: "2px solid var(--foreground)" }}>
+              <th style={{ textAlign: "left", padding: "12px 8px", color: "var(--foreground)", fontWeight: 800 }}>
                 Title
               </th>
-              <th style={{ textAlign: "left", padding: "12px 8px", color: "#111", fontWeight: 800 }}>
+              <th style={{ textAlign: "left", padding: "12px 8px", color: "var(--foreground)", fontWeight: 800 }}>
                 Author
               </th>
-              <th style={{ textAlign: "left", padding: "12px 8px", color: "#111", fontWeight: 800 }}>
+              <th style={{ textAlign: "left", padding: "12px 8px", color: "var(--foreground)", fontWeight: 800 }}>
                 Genre
               </th>
-              <th style={{ textAlign: "left", padding: "12px 8px", color: "#111", fontWeight: 800 }}>
+              <th style={{ textAlign: "left", padding: "12px 8px", color: "var(--foreground)", fontWeight: 800 }}>
                 Status
               </th>
-              <th style={{ textAlign: "center", padding: "12px 8px", color: "#111", fontWeight: 800 }}>
+              <th style={{ textAlign: "center", padding: "12px 8px", color: "var(--foreground)", fontWeight: 800 }}>
                 Action
               </th>
             </tr>
@@ -529,21 +558,21 @@ export default function BooksPage() {
             {books.map((b) => (
               <tr
                 key={b.id}
-                className="max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:rounded-xl max-sm:border max-sm:border-gray-200 max-sm:p-2"
+                className="max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:rounded-xl max-sm:border max-sm:border-[var(--line)] max-sm:p-2"
                 style={{
-                  borderBottom: "1px solid #eee",
-                  backgroundColor: b.available_now ? "#fff" : "#fafafa",
+                  borderBottom: "1px solid var(--line)",
+                  backgroundColor: b.available_now ? "var(--surface)" : "var(--secondary)",
                 }}
               >
-                <td className="max-sm:col-span-2 max-sm:text-lg" style={{ padding: "12px 8px", color: "#111" }}>
+                <td className="max-sm:col-span-2 max-sm:text-lg" style={{ padding: "12px 8px", color: "var(--foreground)" }}>
                   <div style={{ fontWeight: 700 }}>{b.title}</div>
                   {b.publication_year && (
-                    <div style={{ fontSize: 12, color: "#999" }}>({b.publication_year})</div>
+                    <div style={{ fontSize: 12, color: "var(--muted)" }}>({b.publication_year})</div>
                   )}
                 </td>
-                <td className="max-sm:col-span-2" style={{ padding: "12px 8px", color: "#555" }}>{b.author}</td>
-                <td style={{ padding: "12px 8px", color: "#555" }}>{b.category}</td>
-                <td style={{ padding: "12px 8px", color: b.available_now ? "green" : "#999" }}>
+                <td className="max-sm:col-span-2" style={{ padding: "12px 8px", color: "var(--muted)" }}>{b.author}</td>
+                <td style={{ padding: "12px 8px", color: "var(--muted)" }}>{b.category}</td>
+                <td style={{ padding: "12px 8px", color: b.available_now ? "var(--available)" : "var(--muted)" }}>
                   {b.available_now ? "Available" : "Not available"}
                 </td>
                 <td className="max-sm:col-span-2 max-sm:flex max-sm:flex-wrap max-sm:gap-1 max-sm:[&>*]:flex-1" style={{ padding: "12px 8px", textAlign: "center" }}>
@@ -552,9 +581,9 @@ export default function BooksPage() {
                     style={{
                       padding: "6px 12px",
                       borderRadius: 6,
-                      border: "1px solid #ddd",
-                      background: "#f5f5f5",
-                      color: "#111",
+                      border: "1px solid var(--line)",
+                      background: "var(--secondary)",
+                      color: "var(--foreground)",
                       cursor: "pointer",
                       marginRight: 6,
                       fontSize: 12,
@@ -569,9 +598,9 @@ export default function BooksPage() {
                         style={{
                           padding: "6px 12px",
                           borderRadius: 6,
-                          border: "1px solid #ff9500",
-                          background: "#fff",
-                          color: "#ff9500",
+                          border: "1px solid var(--edit)",
+                          background: "var(--surface)",
+                          color: "var(--edit)",
                           cursor: "pointer",
                           fontSize: 12,
                           fontWeight: 700,
@@ -585,9 +614,9 @@ export default function BooksPage() {
                         style={{
                           padding: "6px 12px",
                           borderRadius: 6,
-                          border: "1px solid #d32f2f",
-                          background: "#fff",
-                          color: "#d32f2f",
+                          border: "1px solid var(--danger)",
+                          background: "var(--surface)",
+                          color: "var(--danger)",
                           cursor: "pointer",
                           fontSize: 12,
                           fontWeight: 700,
@@ -602,9 +631,9 @@ export default function BooksPage() {
                       style={{
                         padding: "6px 12px",
                         borderRadius: 6,
-                        border: "1px solid #111",
-                        background: "#111",
-                        color: "#fff",
+                        border: "1px solid var(--foreground)",
+                        background: "var(--foreground)",
+                        color: "var(--background)",
                         cursor: "pointer",
                         fontSize: 12,
                         fontWeight: 700,
@@ -619,9 +648,9 @@ export default function BooksPage() {
                       style={{
                         padding: "6px 12px",
                         borderRadius: 6,
-                        border: "1px solid #ddd",
-                        background: "#f5f5f5",
-                        color: "#111",
+                        border: "1px solid var(--line)",
+                        background: "var(--secondary)",
+                        color: "var(--foreground)",
                         textDecoration: "none",
                         fontSize: 12,
                         fontWeight: 700,
@@ -637,7 +666,7 @@ export default function BooksPage() {
         </table>
 
         {books.length === 0 && !loading && (
-          <div style={{ textAlign: "center", padding: "40px 20px", color: "#999" }}>
+          <div style={{ textAlign: "center", padding: "40px 20px", color: "var(--muted)" }}>
             No books found.
           </div>
         )}
@@ -659,16 +688,16 @@ export default function BooksPage() {
           style={{
             padding: "8px 12px",
             borderRadius: 6,
-            border: "1px solid #ddd",
-            background: page <= 1 ? "#f5f5f5" : "#fff",
-            color: "#111",
+            border: "1px solid var(--line)",
+            background: page <= 1 ? "var(--secondary)" : "var(--surface)",
+            color: "var(--foreground)",
             cursor: page <= 1 ? "not-allowed" : "pointer",
           }}
         >
           Prev
         </button>
 
-        <div style={{ color: "#555", fontSize: 13 }}>
+        <div style={{ color: "var(--muted)", fontSize: 13 }}>
           Page {page} / {Math.max(1, totalPages)}
         </div>
 
@@ -678,9 +707,9 @@ export default function BooksPage() {
           style={{
             padding: "8px 12px",
             borderRadius: 6,
-            border: "1px solid #ddd",
-            background: page >= totalPages ? "#f5f5f5" : "#fff",
-            color: "#111",
+            border: "1px solid var(--line)",
+            background: page >= totalPages ? "var(--secondary)" : "var(--surface)",
+            color: "var(--foreground)",
             cursor: page >= totalPages ? "not-allowed" : "pointer",
           }}
         >
@@ -707,20 +736,20 @@ export default function BooksPage() {
             onClick={(e) => e.stopPropagation()}
             style={{
               width: "min(600px, 100%)",
-              background: "#fff",
+              background: "var(--surface)",
               borderRadius: 14,
-              border: "1px solid #eee",
+              border: "1px solid var(--line)",
               padding: 24,
               boxShadow: "0 20px 60px rgba(0,0,0,.25)",
             }}
           >
             <div className="items-start [&>button]:shrink-0" style={{ display: "flex", justifyContent: "space-between", gap: 12, marginBottom: 16 }}>
               <div>
-                <h2 style={{ margin: 0, fontSize: 22, fontWeight: 900, color: "#111" }}>
+                <h2 style={{ margin: 0, fontSize: 22, fontWeight: 900, color: "var(--foreground)" }}>
                   {detailsPanel.isEditing ? "Edit Book" : detailsPanel.book.title}
                 </h2>
                 {!detailsPanel.isEditing && (
-                  <p style={{ margin: "6px 0 0", color: "#555", fontSize: 14 }}>
+                  <p style={{ margin: "6px 0 0", color: "var(--muted)", fontSize: 14 }}>
                     by {detailsPanel.book.author}
                   </p>
                 )}
@@ -728,12 +757,12 @@ export default function BooksPage() {
               <button
                 onClick={() => setDetailsPanel({ open: false, book: null, isEditing: false, editData: null, isSaving: false })}
                 style={{
-                  border: "1px solid #ddd",
-                  background: "#fff",
+                  border: "1px solid var(--line)",
+                  background: "var(--surface)",
                   borderRadius: 10,
                   padding: "8px 10px",
                   cursor: "pointer",
-                  color: "#111",
+                  color: "var(--foreground)",
                   fontWeight: 700,
                 }}
               >
@@ -742,9 +771,9 @@ export default function BooksPage() {
             </div>
 
             {detailsPanel.isEditing && detailsPanel.editData ? (
-              <div style={{ borderTop: "1px solid #eee", paddingTop: 16 }}>
+              <div style={{ borderTop: "1px solid var(--line)", paddingTop: 16 }}>
                 <div style={{ display: "grid", gap: 12 }}>
-                  <label style={{ color: "#111" }}>
+                  <label style={{ color: "var(--foreground)" }}>
                     Title
                     <input
                       value={detailsPanel.editData.title || ""}
@@ -754,14 +783,13 @@ export default function BooksPage() {
                         width: "100%",
                         padding: 10,
                         borderRadius: 8,
-                        border: "1px solid #ccc",
-                        color: "#111",
+                        color: "var(--foreground)",
                         marginTop: 6,
                       }}
                     />
                   </label>
 
-                  <label style={{ color: "#111" }}>
+                  <label style={{ color: "var(--foreground)" }}>
                     Author
                     <input
                       value={detailsPanel.editData.author || ""}
@@ -771,14 +799,13 @@ export default function BooksPage() {
                         width: "100%",
                         padding: 10,
                         borderRadius: 8,
-                        border: "1px solid #ccc",
-                        color: "#111",
+                        color: "var(--foreground)",
                         marginTop: 6,
                       }}
                     />
                   </label>
 
-                  <label style={{ color: "#111" }}>
+                  <label style={{ color: "var(--foreground)" }}>
                     Genre
                     <select
                       value={detailsPanel.editData.category || ""}
@@ -788,8 +815,7 @@ export default function BooksPage() {
                         width: "100%",
                         padding: 10,
                         borderRadius: 8,
-                        border: "1px solid #ccc",
-                        color: "#111",
+                        color: "var(--foreground)",
                         marginTop: 6,
                       }}
                     >
@@ -801,7 +827,7 @@ export default function BooksPage() {
                     </select>
                   </label>
 
-                  <label style={{ color: "#111" }}>
+                  <label style={{ color: "var(--foreground)" }}>
                     Area
                     <select
                       value={detailsPanel.editData.area_id || ""}
@@ -811,8 +837,7 @@ export default function BooksPage() {
                         width: "100%",
                         padding: 10,
                         borderRadius: 8,
-                        border: "1px solid #ccc",
-                        color: "#111",
+                        color: "var(--foreground)",
                         marginTop: 6,
                       }}
                     >
@@ -824,7 +849,7 @@ export default function BooksPage() {
                     </select>
                   </label>
 
-                  <label style={{ color: "#111" }}>
+                  <label style={{ color: "var(--foreground)" }}>
                     Publication Year
                     <input
                       value={detailsPanel.editData.publication_year || ""}
@@ -835,14 +860,13 @@ export default function BooksPage() {
                         width: "100%",
                         padding: 10,
                         borderRadius: 8,
-                        border: "1px solid #ccc",
-                        color: "#111",
+                        color: "var(--foreground)",
                         marginTop: 6,
                       }}
                     />
                   </label>
 
-                  <label style={{ color: "#111" }}>
+                  <label style={{ color: "var(--foreground)" }}>
                     Language
                     <input
                       value={detailsPanel.editData.language || ""}
@@ -852,14 +876,13 @@ export default function BooksPage() {
                         width: "100%",
                         padding: 10,
                         borderRadius: 8,
-                        border: "1px solid #ccc",
-                        color: "#111",
+                        color: "var(--foreground)",
                         marginTop: 6,
                       }}
                     />
                   </label>
 
-                  <label style={{ color: "#111" }}>
+                  <label style={{ color: "var(--foreground)" }}>
                     Copies Total
                     <input
                       type="number"
@@ -871,14 +894,13 @@ export default function BooksPage() {
                         width: "100%",
                         padding: 10,
                         borderRadius: 8,
-                        border: "1px solid #ccc",
-                        color: "#111",
+                        color: "var(--foreground)",
                         marginTop: 6,
                       }}
                     />
                   </label>
 
-                  <label style={{ color: "#111" }}>
+                  <label style={{ color: "var(--foreground)" }}>
                     Description
                     <textarea
                       value={detailsPanel.editData.description || ""}
@@ -889,14 +911,13 @@ export default function BooksPage() {
                         width: "100%",
                         padding: 10,
                         borderRadius: 8,
-                        border: "1px solid #ccc",
-                        color: "#111",
+                        color: "var(--foreground)",
                         marginTop: 6,
                       }}
                     />
                   </label>
 
-                  <label style={{ display: "flex", gap: 8, alignItems: "center", color: "#111" }}>
+                  <label style={{ display: "flex", gap: 8, alignItems: "center", color: "var(--foreground)" }}>
                     <input
                       type="checkbox"
                       checked={detailsPanel.editData.available_now ?? false}
@@ -906,7 +927,7 @@ export default function BooksPage() {
                   </label>
                 </div>
 
-                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20, borderTop: "1px solid #eee", paddingTop: 16 }}>
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20, borderTop: "1px solid var(--line)", paddingTop: 16 }}>
                   <button
                     onClick={saveEdit}
                     disabled={detailsPanel.isSaving}
@@ -914,9 +935,9 @@ export default function BooksPage() {
                       flex: 1,
                       padding: "12px",
                       borderRadius: 10,
-                      border: "1px solid #111",
-                      background: "#111",
-                      color: "#fff",
+                      border: "1px solid var(--foreground)",
+                      background: "var(--foreground)",
+                      color: "var(--background)",
                       fontWeight: 800,
                       cursor: detailsPanel.isSaving ? "not-allowed" : "pointer",
                       opacity: detailsPanel.isSaving ? 0.6 : 1,
@@ -931,9 +952,9 @@ export default function BooksPage() {
                       flex: 1,
                       padding: "12px",
                       borderRadius: 10,
-                      border: "1px solid #ddd",
-                      background: "#f5f5f5",
-                      color: "#111",
+                      border: "1px solid var(--line)",
+                      background: "var(--secondary)",
+                      color: "var(--foreground)",
                       fontWeight: 800,
                       cursor: detailsPanel.isSaving ? "not-allowed" : "pointer",
                     }}
@@ -944,36 +965,36 @@ export default function BooksPage() {
               </div>
             ) : (
               <>
-                <div style={{ borderTop: "1px solid #eee", paddingTop: 16 }}>
+                <div style={{ borderTop: "1px solid var(--line)", paddingTop: 16 }}>
                   <div style={{ marginBottom: 12 }}>
-                    <div style={{ fontSize: 12, color: "#999", fontWeight: 700 }}>GENRE</div>
-                    <div style={{ color: "#111", marginTop: 4 }}>{detailsPanel.book.category}</div>
+                    <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 700 }}>GENRE</div>
+                    <div style={{ color: "var(--foreground)", marginTop: 4 }}>{detailsPanel.book.category}</div>
                   </div>
 
                   <div style={{ marginBottom: 12 }}>
-                    <div style={{ fontSize: 12, color: "#999", fontWeight: 700 }}>AREA</div>
-                    <div style={{ color: "#111", marginTop: 4 }}>
+                    <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 700 }}>AREA</div>
+                    <div style={{ color: "var(--foreground)", marginTop: 4 }}>
                       {areaById.get(detailsPanel.book.area_id) ?? "Unknown"}
                     </div>
                   </div>
 
                   <div style={{ marginBottom: 12 }}>
-                    <div style={{ fontSize: 12, color: "#999", fontWeight: 700 }}>LANGUAGE</div>
-                    <div style={{ color: "#111", marginTop: 4 }}>{detailsPanel.book.language}</div>
+                    <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 700 }}>LANGUAGE</div>
+                    <div style={{ color: "var(--foreground)", marginTop: 4 }}>{detailsPanel.book.language}</div>
                   </div>
 
                   {detailsPanel.book.publication_year && (
                     <div style={{ marginBottom: 12 }}>
-                      <div style={{ fontSize: 12, color: "#999", fontWeight: 700 }}>YEAR</div>
-                      <div style={{ color: "#111", marginTop: 4 }}>{detailsPanel.book.publication_year}</div>
+                      <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 700 }}>YEAR</div>
+                      <div style={{ color: "var(--foreground)", marginTop: 4 }}>{detailsPanel.book.publication_year}</div>
                     </div>
                   )}
 
                   <div style={{ marginBottom: 12 }}>
-                    <div style={{ fontSize: 12, color: "#999", fontWeight: 700 }}>STATUS</div>
+                    <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 700 }}>STATUS</div>
                     <div
                       style={{
-                        color: detailsPanel.book.available_now ? "green" : "#999",
+                        color: detailsPanel.book.available_now ? "var(--available)" : "var(--muted)",
                         marginTop: 4,
                         fontWeight: 700,
                       }}
@@ -984,15 +1005,15 @@ export default function BooksPage() {
 
                   {detailsPanel.book.description && (
                     <div style={{ marginBottom: 12 }}>
-                      <div style={{ fontSize: 12, color: "#999", fontWeight: 700 }}>DESCRIPTION</div>
-                      <p style={{ color: "#333", marginTop: 8, lineHeight: 1.6 }}>
+                      <div style={{ fontSize: 12, color: "var(--muted)", fontWeight: 700 }}>DESCRIPTION</div>
+                      <p style={{ color: "var(--foreground)", marginTop: 8, lineHeight: 1.6 }}>
                         {detailsPanel.book.description}
                       </p>
                     </div>
                   )}
                 </div>
 
-                <div style={{ display: "flex", gap: 10, marginTop: 20, borderTop: "1px solid #eee", paddingTop: 16 }}>
+                <div style={{ display: "flex", gap: 10, marginTop: 20, borderTop: "1px solid var(--line)", paddingTop: 16 }}>
                   {isBookOwner ? (
                     <>
                       <button
@@ -1001,9 +1022,9 @@ export default function BooksPage() {
                           flex: 1,
                           padding: "12px",
                           borderRadius: 10,
-                          border: "1px solid #ff9500",
-                          background: "#fff",
-                          color: "#ff9500",
+                          border: "1px solid var(--edit)",
+                          background: "var(--surface)",
+                          color: "var(--edit)",
                           fontWeight: 800,
                           cursor: "pointer",
                         }}
@@ -1016,9 +1037,9 @@ export default function BooksPage() {
                           flex: 1,
                           padding: "12px",
                           borderRadius: 10,
-                          border: "1px solid #d32f2f",
-                          background: "#fff",
-                          color: "#d32f2f",
+                          border: "1px solid var(--danger)",
+                          background: "var(--surface)",
+                          color: "var(--danger)",
                           fontWeight: 800,
                           cursor: "pointer",
                         }}
@@ -1036,9 +1057,9 @@ export default function BooksPage() {
                         flex: 1,
                         padding: "12px",
                         borderRadius: 10,
-                        border: "1px solid #111",
-                        background: "#111",
-                        color: "#fff",
+                        border: "1px solid var(--foreground)",
+                        background: "var(--foreground)",
+                        color: "var(--background)",
                         fontWeight: 800,
                         cursor: "pointer",
                       }}
@@ -1055,9 +1076,9 @@ export default function BooksPage() {
                         justifyContent: "center",
                         padding: "12px",
                         borderRadius: 10,
-                        border: "1px solid #ddd",
-                        background: "#f5f5f5",
-                        color: "#111",
+                        border: "1px solid var(--line)",
+                        background: "var(--secondary)",
+                        color: "var(--foreground)",
                         fontWeight: 800,
                         textDecoration: "none",
                       }}
@@ -1091,17 +1112,17 @@ export default function BooksPage() {
             onClick={(e) => e.stopPropagation()}
             style={{
               width: "min(560px, 100%)",
-              background: "#fff",
+              background: "var(--surface)",
               borderRadius: 14,
-              border: "1px solid #eee",
+              border: "1px solid var(--line)",
               padding: 16,
               boxShadow: "0 20px 60px rgba(0,0,0,.25)",
             }}
           >
             <div className="items-start [&>button]:shrink-0" style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
               <div>
-                <div style={{ fontWeight: 900, fontSize: 18, color: "#111" }}>Request info</div>
-                <div style={{ marginTop: 4, color: "#555" }}>
+                <div style={{ fontWeight: 900, fontSize: 18, color: "var(--foreground)" }}>Request info</div>
+                <div style={{ marginTop: 4, color: "var(--muted)" }}>
                   {requestPanel.title} — {requestPanel.author}
                 </div>
               </div>
@@ -1109,12 +1130,12 @@ export default function BooksPage() {
               <button
                 onClick={() => setRequestPanel((p) => ({ ...p, open: false }))}
                 style={{
-                  border: "1px solid #ddd",
-                  background: "#fff",
+                  border: "1px solid var(--line)",
+                  background: "var(--surface)",
                   borderRadius: 10,
                   padding: "8px 10px",
                   cursor: "pointer",
-                  color: "#111",
+                  color: "var(--foreground)",
                 }}
               >
                 Close
@@ -1123,13 +1144,13 @@ export default function BooksPage() {
 
             <div style={{ marginTop: 14 }}>
               {requestPanel.loading ? (
-                <p style={{ margin: 0, color: "#111" }}>Loading giver email…</p>
+                <p style={{ margin: 0, color: "var(--foreground)" }}>Loading giver email…</p>
               ) : requestPanel.error ? (
-                <p style={{ margin: 0, color: "crimson" }}>{requestPanel.error}</p>
+                <p style={{ margin: 0, color: "var(--danger)" }}>{requestPanel.error}</p>
               ) : requestPanel.giverEmail ? (
                 <>
-                  <div style={{ fontSize: 13, color: "#666" }}>Giver email</div>
-                  <div style={{ fontWeight: 800, marginTop: 4, color: "#111" }}>
+                  <div style={{ fontSize: 13, color: "var(--muted)" }}>Giver email</div>
+                  <div style={{ fontWeight: 800, marginTop: 4, color: "var(--foreground)" }}>
                     {requestPanel.giverEmail}
                   </div>
 
@@ -1139,11 +1160,11 @@ export default function BooksPage() {
                       style={{
                         padding: "10px 12px",
                         borderRadius: 10,
-                        border: "1px solid #111",
-                        background: "#fff",
+                        border: "1px solid var(--foreground)",
+                        background: "var(--surface)",
                         fontWeight: 800,
                         cursor: "pointer",
-                        color: "#111",
+                        color: "var(--foreground)",
                       }}
                     >
                       Copy email
@@ -1154,9 +1175,9 @@ export default function BooksPage() {
                       style={{
                         padding: "10px 12px",
                         borderRadius: 10,
-                        border: "1px solid #111",
-                        background: "#111",
-                        color: "#fff",
+                        border: "1px solid var(--foreground)",
+                        background: "var(--foreground)",
+                        color: "var(--background)",
                         fontWeight: 800,
                         textDecoration: "none",
                       }}
@@ -1165,13 +1186,13 @@ export default function BooksPage() {
                     </a>
                   </div>
 
-                  <p style={{ marginTop: 12, color: "#666", fontSize: 13 }}>
+                  <p style={{ marginTop: 12, color: "var(--muted)", fontSize: 13 }}>
                     If &quot;Open email app&quot; doesn&apos;t work on this device, copy the email and send
                     the request from Gmail/Outlook/webmail.
                   </p>
                 </>
               ) : (
-                <p style={{ margin: 0, color: "crimson" }}>
+                <p style={{ margin: 0, color: "var(--danger)" }}>
                   No giver email returned. (Unexpected)
                 </p>
               )}
