@@ -21,6 +21,16 @@ type Book = {
 };
 
 const PAGE_SIZE = 50;
+const favoritesKey = "romlibrary.favorites";
+
+function readFavorites(): string[] {
+  try {
+    const ids = JSON.parse(localStorage.getItem(favoritesKey) || "[]");
+    return Array.isArray(ids) ? ids.filter(id => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
 
 const GENRES = [
   "Fiction",
@@ -58,6 +68,36 @@ export default function BooksPage() {
   const [areas, setAreas] = useState<Area[]>([]);
   const [books, setBooks] = useState<Book[]>([]);
   const [total, setTotal] = useState<number>(0);
+
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const favoriteIds = favoritesOnly ? favorites : null;
+
+  useEffect(() => {
+    function syncFavorites(event?: StorageEvent) {
+      if (event?.key && event.key !== favoritesKey) return;
+      setFavorites(readFavorites());
+    }
+
+    syncFavorites();
+    window.addEventListener("storage", syncFavorites);
+    return () => window.removeEventListener("storage", syncFavorites);
+  }, []);
+
+  function toggleFavorite(id: string) {
+    const saved = readFavorites();
+    const next = saved.includes(id) ? saved.filter(item => item !== id) : [...saved, id];
+
+    try {
+      localStorage.setItem(favoritesKey, JSON.stringify(next));
+      setFavorites(next);
+      setSaveError(false);
+      if (favoritesOnly && books.length === 1 && page > 1) setPage(page - 1);
+    } catch {
+      setSaveError(true);
+    }
+  }
 
   const [q, setQ] = useState("");
   const [areaId, setAreaId] = useState<string>("all");
@@ -273,6 +313,13 @@ export default function BooksPage() {
       setLoading(true);
       setError(null);
 
+      if (favoriteIds?.length === 0) {
+        setBooks([]);
+        setTotal(0);
+        setLoading(false);
+        return;
+      }
+
       const from = (page - 1) * PAGE_SIZE;
       const to = from + PAGE_SIZE - 1;
 
@@ -282,6 +329,7 @@ export default function BooksPage() {
       let query = supabase.from("books").select(columns, { count: "exact" });
 
       // Apply filters
+      if (favoriteIds) query = query.in("id", favoriteIds);
       if (onlyAvailable) query = query.eq("available_now", true);
       if (areaId !== "all") query = query.eq("area_id", areaId);
       if (genre !== "all") query = query.eq("category", genre);
@@ -328,7 +376,7 @@ export default function BooksPage() {
 
     loadBooks();
     return () => controller.abort();
-  }, [q, areaId, genre, onlyAvailable, page, sortBy, retry]);
+  }, [q, areaId, genre, onlyAvailable, page, sortBy, retry, favoriteIds]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -512,6 +560,21 @@ export default function BooksPage() {
         </label>
       </section>
 
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <button
+          aria-pressed={favoritesOnly}
+          className="min-h-11 cursor-pointer rounded-lg border px-3 text-sm font-semibold aria-pressed:bg-[var(--foreground)] aria-pressed:text-[var(--background)]"
+          onClick={() => {
+            setFavoritesOnly(!favoritesOnly);
+            setPage(1);
+          }}
+        >
+          ★ Favorites only
+        </button>
+        <span className="text-sm text-[var(--muted)]">Saved in this browser</span>
+      </div>
+      {saveError && <p role="alert">Couldn’t save favorites. Check your browser’s storage settings.</p>}
+
       <div role="status" style={{ marginTop: 10, fontSize: 13 }}>
         {loading ? "Loading books…" : !error && `${total} ${total === 1 ? "result" : "results"}`}
         {!userEmail && !error && " • Log in to request a book"}
@@ -576,6 +639,16 @@ export default function BooksPage() {
                   {b.available_now ? "Available" : "Not available"}
                 </td>
                 <td className="max-sm:col-span-2 max-sm:flex max-sm:flex-wrap max-sm:gap-1 max-sm:[&>*]:flex-1" style={{ padding: "12px 8px", textAlign: "center" }}>
+                  <button
+                    type="button"
+                    className="mr-1 min-h-11 min-w-11 cursor-pointer rounded-lg text-xl text-[var(--muted)] aria-pressed:text-[var(--edit)]"
+                    aria-label={`Favorite ${b.title}`}
+                    aria-pressed={favorites.includes(String(b.id))}
+                    title={favorites.includes(String(b.id)) ? "Remove from favorites" : "Add to favorites"}
+                    onClick={() => toggleFavorite(String(b.id))}
+                  >
+                    {favorites.includes(String(b.id)) ? "★" : "☆"}
+                  </button>
                   <button
                     onClick={() => setDetailsPanel({ open: true, book: b, isEditing: false, editData: null, isSaving: false })}
                     style={{
@@ -667,7 +740,9 @@ export default function BooksPage() {
 
         {books.length === 0 && !loading && (
           <div style={{ textAlign: "center", padding: "40px 20px", color: "var(--muted)" }}>
-            No books found.
+            {!favoritesOnly ? "No books found." : favorites.length === 0
+              ? "No favorites yet. Turn off Favorites only and tap a star to save a book."
+              : "No favorites match these filters. Try clearing filters or unchecking Available only."}
           </div>
         )}
       </section>
