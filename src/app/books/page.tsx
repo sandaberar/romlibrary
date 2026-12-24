@@ -546,6 +546,13 @@ export default function BooksPage() {
           color: var(--background);
         }
 
+        /* On desktop, owners manage books from their clickable titles. Keep mobile controls intact. */
+        @media (min-width: 48rem) {
+          .book-catalog .catalog-row-action--mobile-only {
+            display: none;
+          }
+        }
+
         @media (max-width: 47.999rem) {
           .book-catalog .catalog-table td {
             padding: 6px 8px;
@@ -767,8 +774,15 @@ export default function BooksPage() {
                     >
                       {favorites.includes(String(b.id)) ? "★" : "☆"}
                     </button>
-                    {/* Owners manage their books from the clickable title's details panel. */}
-                    {userEmail && userId === b.owner_user_id ? null : userEmail ? (
+                    {userEmail && userId === b.owner_user_id ? (
+                      <button
+                        type="button"
+                        className="catalog-row-action catalog-row-action--mobile-only"
+                        onClick={() => setDetailsPanel({ open: true, book: b, isEditing: true, editData: { ...b }, isSaving: false })}
+                      >
+                        Edit
+                      </button>
+                    ) : userEmail ? (
                       <button
                         type="button"
                         className="catalog-row-action catalog-row-action--primary"
