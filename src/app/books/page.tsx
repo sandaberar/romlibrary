@@ -767,15 +767,8 @@ export default function BooksPage() {
                     >
                       {favorites.includes(String(b.id)) ? "★" : "☆"}
                     </button>
-                    {userEmail && userId === b.owner_user_id ? (
-                      <button
-                        type="button"
-                        className="catalog-row-action"
-                        onClick={() => setDetailsPanel({ open: true, book: b, isEditing: true, editData: { ...b }, isSaving: false })}
-                      >
-                        Edit
-                      </button>
-                    ) : userEmail ? (
+                    {/* Owners manage their books from the clickable title's details panel. */}
+                    {userEmail && userId === b.owner_user_id ? null : userEmail ? (
                       <button
                         type="button"
                         className="catalog-row-action catalog-row-action--primary"
