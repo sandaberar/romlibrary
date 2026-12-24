@@ -442,45 +442,121 @@ export default function BooksPage() {
           color: var(--muted);
         }
 
-        /* Preserve the existing cards on small screens and reserve table space on larger screens. */
-        .book-catalog .catalog-table :is(th, td) {
-          padding: 12px 8px;
+        .book-catalog {
+          --book-link: #174e79;
+          --row-hover: #f5f8fb;
+        }
+        @media (prefers-color-scheme: dark) {
+          .book-catalog {
+            --book-link: #a7cfff;
+            --row-hover: #222a33;
+          }
         }
 
-        @media (min-width: 48rem) {
-          .book-catalog .catalog-table {
-            table-layout: fixed;
+        .book-catalog .catalog-table th {
+          padding: 11px 10px;
+          color: var(--muted);
+          text-align: left;
+          font-size: 13px;
+          font-weight: 700;
+          white-space: nowrap;
+          background: var(--secondary);
+        }
+
+        .book-catalog .catalog-table td {
+          padding: 9px 10px;
+          vertical-align: middle;
+        }
+
+        .book-catalog .catalog-table tbody tr:hover {
+          background: var(--row-hover) !important;
+        }
+
+        .book-catalog .catalog-title {
+          display: inline-block;
+          max-width: 100%;
+          padding: 0;
+          border: 0;
+          background: transparent;
+          color: var(--book-link);
+          font-weight: 700;
+          line-height: 1.35;
+          text-align: left;
+          text-decoration: underline;
+          text-decoration-thickness: 1px;
+          text-underline-offset: 3px;
+          overflow-wrap: anywhere;
+          cursor: pointer;
+        }
+
+        .book-catalog .catalog-title:hover {
+          text-decoration-thickness: 2px;
+        }
+
+        .book-catalog .catalog-title:focus-visible,
+        .book-catalog .catalog-row-actions > :focus-visible {
+          outline: 2px solid var(--book-link);
+          outline-offset: 3px;
+        }
+
+        .book-catalog .catalog-row-actions {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .book-catalog .catalog-favorite-button,
+        .book-catalog .catalog-row-action {
+          display: inline-flex;
+          flex: none;
+          align-items: center;
+          justify-content: center;
+          min-height: 34px;
+          white-space: nowrap;
+          cursor: pointer;
+          border-radius: 6px;
+        }
+
+        .book-catalog .catalog-favorite-button {
+          width: 34px;
+          color: var(--muted);
+          font-size: 21px;
+          line-height: 1;
+        }
+
+        .book-catalog .catalog-favorite-button[aria-pressed="true"] {
+          color: var(--edit);
+        }
+
+        .book-catalog .catalog-row-action {
+          min-width: 76px;
+          padding: 6px 10px;
+          border: 1px solid var(--line);
+          background: var(--surface);
+          color: var(--foreground);
+          font-size: 12px;
+          font-weight: 700;
+          text-decoration: none;
+        }
+
+        .book-catalog .catalog-row-action--primary {
+          border-color: var(--foreground);
+          background: var(--foreground);
+          color: var(--background);
+        }
+
+        @media (max-width: 47.999rem) {
+          .book-catalog .catalog-table td {
+            padding: 6px 8px;
           }
 
-          .book-catalog .catalog-table th:nth-child(1) { width: 30%; }
-          .book-catalog .catalog-table th:nth-child(2) { width: 22%; }
-          .book-catalog .catalog-table th:nth-child(3) { width: 12%; }
-          .book-catalog .catalog-table th:nth-child(4) { width: 12%; }
-          .book-catalog .catalog-table th:nth-child(5) { width: 24%; }
-
-          .book-catalog .catalog-table :is(th, td) {
-            padding: 8px;
-            vertical-align: middle;
+          .book-catalog .catalog-favorite-button,
+          .book-catalog .catalog-row-action {
+            min-height: 44px;
           }
-
-          .book-catalog .catalog-table td:nth-child(4) {
-            overflow-wrap: normal;
-          }
-
-          .book-catalog .catalog-row-actions {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 6px;
-          }
-
-          .book-catalog .catalog-row-actions > :is(button, a) {
-            display: inline-flex;
-            flex: none;
-            align-items: center;
-            justify-content: center;
-            min-height: 34px;
-            white-space: nowrap;
+          .book-catalog .catalog-favorite-button {
+            width: 44px;
           }
         }
       `}</style>
@@ -631,60 +707,59 @@ export default function BooksPage() {
         </div>
       )}
 
-      {/* Table view */}
+      {/* Table view — fixed desktop columns; cards on smaller screens. */}
       <section hidden={loading || !!error} style={{ marginTop: 16, overflowX: "auto" }}>
-        <table className="catalog-table max-md:block"
+        <table
+          className="catalog-table max-md:block"
           style={{
             width: "100%",
+            tableLayout: "fixed",
             borderCollapse: "collapse",
             fontSize: 14,
           }}
         >
           <thead className="max-md:sr-only">
-            <tr style={{ borderBottom: "2px solid var(--foreground)" }}>
-              <th style={{ textAlign: "left", color: "var(--foreground)", fontWeight: 800 }}>
-                Title
-              </th>
-              <th style={{ textAlign: "left", color: "var(--foreground)", fontWeight: 800 }}>
-                Author
-              </th>
-              <th style={{ textAlign: "left", color: "var(--foreground)", fontWeight: 800 }}>
-                Genre
-              </th>
-              <th style={{ textAlign: "left", color: "var(--foreground)", fontWeight: 800 }}>
-                Status
-              </th>
-              <th style={{ textAlign: "left", color: "var(--foreground)", fontWeight: 800 }}>
-                Action
-              </th>
+            <tr style={{ borderBottom: "1px solid var(--line)" }}>
+              <th scope="col" style={{ width: "30%" }}>Title</th>
+              <th scope="col" style={{ width: "22%" }}>Author</th>
+              <th scope="col" style={{ width: "14%" }}>Genre</th>
+              <th scope="col" style={{ width: "14%" }}>Status</th>
+              <th scope="col" style={{ width: "20%" }}>Actions</th>
             </tr>
           </thead>
           <tbody className="max-md:grid max-md:gap-3">
             {books.map((b) => (
               <tr
                 key={b.id}
-                className="max-md:grid max-md:grid-cols-[1fr_auto] max-md:rounded-xl max-md:border max-md:border-[var(--line)] max-md:p-2"
+                className="max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:rounded-xl max-md:border max-md:border-[var(--line)] max-md:p-2"
                 style={{
                   borderBottom: "1px solid var(--line)",
                   backgroundColor: b.available_now ? "var(--surface)" : "var(--secondary)",
                 }}
               >
-                <td className="max-md:col-span-2 max-md:text-lg" style={{ color: "var(--foreground)" }}>
-                  <div style={{ fontWeight: 700 }}>{b.title}</div>
+                <td className="max-md:col-span-2 max-md:text-lg" style={{ minWidth: 0 }}>
+                  <button
+                    type="button"
+                    className="catalog-title"
+                    aria-label={`View details for ${b.title}`}
+                    onClick={() => setDetailsPanel({ open: true, book: b, isEditing: false, editData: null, isSaving: false })}
+                  >
+                    {b.title}
+                  </button>
                   {b.publication_year && (
-                    <div style={{ fontSize: 12, color: "var(--muted)" }}>({b.publication_year})</div>
+                    <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>{b.publication_year}</div>
                   )}
                 </td>
                 <td className="max-md:col-span-2" style={{ color: "var(--muted)" }}>{b.author}</td>
-                <td style={{ color: "var(--muted)" }}>{b.category}</td>
-                <td style={{ color: b.available_now ? "var(--available)" : "var(--muted)" }}>
+                <td style={{ color: "var(--muted)", whiteSpace: "nowrap", overflowWrap: "normal" }}>{b.category}</td>
+                <td style={{ color: b.available_now ? "var(--available)" : "var(--muted)", whiteSpace: "nowrap", overflowWrap: "normal", fontWeight: 600 }}>
                   {b.available_now ? "Available" : "Not available"}
                 </td>
                 <td className="max-md:col-span-2">
-                  <div className="catalog-row-actions max-md:flex max-md:flex-wrap max-md:gap-1 max-md:[&>*]:flex-1 max-md:[&>*]:min-h-11">
+                  <div className="catalog-row-actions">
                     <button
                       type="button"
-                      className="max-md:mr-1 min-h-11 min-w-11 md:min-h-8 md:min-w-8 cursor-pointer rounded-lg text-xl text-[var(--muted)] aria-pressed:text-[var(--edit)]"
+                      className="catalog-favorite-button"
                       aria-label={`Favorite ${b.title}`}
                       aria-pressed={favorites.includes(String(b.id))}
                       title={favorites.includes(String(b.id)) ? "Remove from favorites" : "Add to favorites"}
@@ -692,86 +767,24 @@ export default function BooksPage() {
                     >
                       {favorites.includes(String(b.id)) ? "★" : "☆"}
                     </button>
-                    <button
-                      className="max-md:mr-1.5"
-                      onClick={() => setDetailsPanel({ open: true, book: b, isEditing: false, editData: null, isSaving: false })}
-                      style={{
-                        padding: "6px 12px",
-                        borderRadius: 6,
-                        border: "1px solid var(--line)",
-                        background: "var(--secondary)",
-                        color: "var(--foreground)",
-                        cursor: "pointer",
-                        fontSize: 12,
-                      }}
-                    >
-                      Details
-                    </button>
                     {userEmail && userId === b.owner_user_id ? (
-                      <>
-                        <button
-                          className="max-md:mr-1.5"
-                          onClick={() => setDetailsPanel({ open: true, book: b, isEditing: false, editData: null, isSaving: false })}
-                          style={{
-                            padding: "6px 12px",
-                            borderRadius: 6,
-                            border: "1px solid var(--edit)",
-                            background: "var(--surface)",
-                            color: "var(--edit)",
-                            cursor: "pointer",
-                            fontSize: 12,
-                            fontWeight: 700,
-                          }}
-                        >
-                          Edit
-                        </button>
-                        <button
-                          onClick={deleteBook}
-                          style={{
-                            padding: "6px 12px",
-                            borderRadius: 6,
-                            border: "1px solid var(--danger)",
-                            background: "var(--surface)",
-                            color: "var(--danger)",
-                            cursor: "pointer",
-                            fontSize: 12,
-                            fontWeight: 700,
-                          }}
-                        >
-                          Delete
-                        </button>
-                      </>
+                      <button
+                        type="button"
+                        className="catalog-row-action"
+                        onClick={() => setDetailsPanel({ open: true, book: b, isEditing: true, editData: { ...b }, isSaving: false })}
+                      >
+                        Edit
+                      </button>
                     ) : userEmail ? (
                       <button
+                        type="button"
+                        className="catalog-row-action catalog-row-action--primary"
                         onClick={() => openRequestPanel(b.id, b.title, b.author)}
-                        style={{
-                          padding: "6px 12px",
-                          borderRadius: 6,
-                          border: "1px solid var(--foreground)",
-                          background: "var(--foreground)",
-                          color: "var(--background)",
-                          cursor: "pointer",
-                          fontSize: 12,
-                          fontWeight: 700,
-                        }}
                       >
                         Request
                       </button>
                     ) : (
-                      <a
-                        href="/login"
-                        className="inline-flex min-h-11 items-center justify-center md:inline-block md:min-h-0"
-                        style={{
-                          padding: "6px 12px",
-                          borderRadius: 6,
-                          border: "1px solid var(--line)",
-                          background: "var(--secondary)",
-                          color: "var(--foreground)",
-                          textDecoration: "none",
-                          fontSize: 12,
-                          fontWeight: 700,
-                        }}
-                      >
+                      <a href="/login" className="catalog-row-action">
                         Login
                       </a>
                     )}
