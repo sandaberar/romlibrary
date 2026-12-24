@@ -441,6 +441,48 @@ export default function BooksPage() {
         .book-catalog input::placeholder {
           color: var(--muted);
         }
+
+        /* Preserve the existing cards on small screens and reserve table space on larger screens. */
+        .book-catalog .catalog-table :is(th, td) {
+          padding: 12px 8px;
+        }
+
+        @media (min-width: 48rem) {
+          .book-catalog .catalog-table {
+            table-layout: fixed;
+          }
+
+          .book-catalog .catalog-table th:nth-child(1) { width: 30%; }
+          .book-catalog .catalog-table th:nth-child(2) { width: 22%; }
+          .book-catalog .catalog-table th:nth-child(3) { width: 12%; }
+          .book-catalog .catalog-table th:nth-child(4) { width: 12%; }
+          .book-catalog .catalog-table th:nth-child(5) { width: 24%; }
+
+          .book-catalog .catalog-table :is(th, td) {
+            padding: 8px;
+            vertical-align: middle;
+          }
+
+          .book-catalog .catalog-table td:nth-child(4) {
+            overflow-wrap: normal;
+          }
+
+          .book-catalog .catalog-row-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+          }
+
+          .book-catalog .catalog-row-actions > :is(button, a) {
+            display: inline-flex;
+            flex: none;
+            align-items: center;
+            justify-content: center;
+            min-height: 34px;
+            white-space: nowrap;
+          }
+        }
       `}</style>
       <header
         style={{
@@ -591,147 +633,149 @@ export default function BooksPage() {
 
       {/* Table view */}
       <section hidden={loading || !!error} style={{ marginTop: 16, overflowX: "auto" }}>
-        <table className="max-sm:block"
+        <table className="catalog-table max-md:block"
           style={{
             width: "100%",
             borderCollapse: "collapse",
             fontSize: 14,
           }}
         >
-          <thead className="max-sm:sr-only">
+          <thead className="max-md:sr-only">
             <tr style={{ borderBottom: "2px solid var(--foreground)" }}>
-              <th style={{ textAlign: "left", padding: "12px 8px", color: "var(--foreground)", fontWeight: 800 }}>
+              <th style={{ textAlign: "left", color: "var(--foreground)", fontWeight: 800 }}>
                 Title
               </th>
-              <th style={{ textAlign: "left", padding: "12px 8px", color: "var(--foreground)", fontWeight: 800 }}>
+              <th style={{ textAlign: "left", color: "var(--foreground)", fontWeight: 800 }}>
                 Author
               </th>
-              <th style={{ textAlign: "left", padding: "12px 8px", color: "var(--foreground)", fontWeight: 800 }}>
+              <th style={{ textAlign: "left", color: "var(--foreground)", fontWeight: 800 }}>
                 Genre
               </th>
-              <th style={{ textAlign: "left", padding: "12px 8px", color: "var(--foreground)", fontWeight: 800 }}>
+              <th style={{ textAlign: "left", color: "var(--foreground)", fontWeight: 800 }}>
                 Status
               </th>
-              <th style={{ textAlign: "center", padding: "12px 8px", color: "var(--foreground)", fontWeight: 800 }}>
+              <th style={{ textAlign: "left", color: "var(--foreground)", fontWeight: 800 }}>
                 Action
               </th>
             </tr>
           </thead>
-          <tbody className="max-sm:grid max-sm:gap-3">
+          <tbody className="max-md:grid max-md:gap-3">
             {books.map((b) => (
               <tr
                 key={b.id}
-                className="max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:rounded-xl max-sm:border max-sm:border-[var(--line)] max-sm:p-2"
+                className="max-md:grid max-md:grid-cols-[1fr_auto] max-md:rounded-xl max-md:border max-md:border-[var(--line)] max-md:p-2"
                 style={{
                   borderBottom: "1px solid var(--line)",
                   backgroundColor: b.available_now ? "var(--surface)" : "var(--secondary)",
                 }}
               >
-                <td className="max-sm:col-span-2 max-sm:text-lg" style={{ padding: "12px 8px", color: "var(--foreground)" }}>
+                <td className="max-md:col-span-2 max-md:text-lg" style={{ color: "var(--foreground)" }}>
                   <div style={{ fontWeight: 700 }}>{b.title}</div>
                   {b.publication_year && (
                     <div style={{ fontSize: 12, color: "var(--muted)" }}>({b.publication_year})</div>
                   )}
                 </td>
-                <td className="max-sm:col-span-2" style={{ padding: "12px 8px", color: "var(--muted)" }}>{b.author}</td>
-                <td style={{ padding: "12px 8px", color: "var(--muted)" }}>{b.category}</td>
-                <td style={{ padding: "12px 8px", color: b.available_now ? "var(--available)" : "var(--muted)" }}>
+                <td className="max-md:col-span-2" style={{ color: "var(--muted)" }}>{b.author}</td>
+                <td style={{ color: "var(--muted)" }}>{b.category}</td>
+                <td style={{ color: b.available_now ? "var(--available)" : "var(--muted)" }}>
                   {b.available_now ? "Available" : "Not available"}
                 </td>
-                <td className="max-sm:col-span-2 max-sm:flex max-sm:flex-wrap max-sm:gap-1 max-sm:[&>*]:flex-1" style={{ padding: "12px 8px", textAlign: "center" }}>
-                  <button
-                    type="button"
-                    className="mr-1 min-h-11 min-w-11 cursor-pointer rounded-lg text-xl text-[var(--muted)] aria-pressed:text-[var(--edit)]"
-                    aria-label={`Favorite ${b.title}`}
-                    aria-pressed={favorites.includes(String(b.id))}
-                    title={favorites.includes(String(b.id)) ? "Remove from favorites" : "Add to favorites"}
-                    onClick={() => toggleFavorite(String(b.id))}
-                  >
-                    {favorites.includes(String(b.id)) ? "★" : "☆"}
-                  </button>
-                  <button
-                    onClick={() => setDetailsPanel({ open: true, book: b, isEditing: false, editData: null, isSaving: false })}
-                    style={{
-                      padding: "6px 12px",
-                      borderRadius: 6,
-                      border: "1px solid var(--line)",
-                      background: "var(--secondary)",
-                      color: "var(--foreground)",
-                      cursor: "pointer",
-                      marginRight: 6,
-                      fontSize: 12,
-                    }}
-                  >
-                    Details
-                  </button>
-                  {userEmail && userId === b.owner_user_id ? (
-                    <>
-                      <button
-                        onClick={() => setDetailsPanel({ open: true, book: b, isEditing: false, editData: null, isSaving: false })}
-                        style={{
-                          padding: "6px 12px",
-                          borderRadius: 6,
-                          border: "1px solid var(--edit)",
-                          background: "var(--surface)",
-                          color: "var(--edit)",
-                          cursor: "pointer",
-                          fontSize: 12,
-                          fontWeight: 700,
-                          marginRight: 6,
-                        }}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={deleteBook}
-                        style={{
-                          padding: "6px 12px",
-                          borderRadius: 6,
-                          border: "1px solid var(--danger)",
-                          background: "var(--surface)",
-                          color: "var(--danger)",
-                          cursor: "pointer",
-                          fontSize: 12,
-                          fontWeight: 700,
-                        }}
-                      >
-                        Delete
-                      </button>
-                    </>
-                  ) : userEmail ? (
+                <td className="max-md:col-span-2">
+                  <div className="catalog-row-actions max-md:flex max-md:flex-wrap max-md:gap-1 max-md:[&>*]:flex-1 max-md:[&>*]:min-h-11">
                     <button
-                      onClick={() => openRequestPanel(b.id, b.title, b.author)}
-                      style={{
-                        padding: "6px 12px",
-                        borderRadius: 6,
-                        border: "1px solid var(--foreground)",
-                        background: "var(--foreground)",
-                        color: "var(--background)",
-                        cursor: "pointer",
-                        fontSize: 12,
-                        fontWeight: 700,
-                      }}
+                      type="button"
+                      className="max-md:mr-1 min-h-11 min-w-11 md:min-h-8 md:min-w-8 cursor-pointer rounded-lg text-xl text-[var(--muted)] aria-pressed:text-[var(--edit)]"
+                      aria-label={`Favorite ${b.title}`}
+                      aria-pressed={favorites.includes(String(b.id))}
+                      title={favorites.includes(String(b.id)) ? "Remove from favorites" : "Add to favorites"}
+                      onClick={() => toggleFavorite(String(b.id))}
                     >
-                      Request
+                      {favorites.includes(String(b.id)) ? "★" : "☆"}
                     </button>
-                  ) : (
-                    <a
-                      href="/login"
-                      className="inline-flex min-h-11 items-center justify-center sm:inline-block sm:min-h-0"
+                    <button
+                      className="max-md:mr-1.5"
+                      onClick={() => setDetailsPanel({ open: true, book: b, isEditing: false, editData: null, isSaving: false })}
                       style={{
                         padding: "6px 12px",
                         borderRadius: 6,
                         border: "1px solid var(--line)",
                         background: "var(--secondary)",
                         color: "var(--foreground)",
-                        textDecoration: "none",
+                        cursor: "pointer",
                         fontSize: 12,
-                        fontWeight: 700,
                       }}
                     >
-                      Login
-                    </a>
-                  )}
+                      Details
+                    </button>
+                    {userEmail && userId === b.owner_user_id ? (
+                      <>
+                        <button
+                          className="max-md:mr-1.5"
+                          onClick={() => setDetailsPanel({ open: true, book: b, isEditing: false, editData: null, isSaving: false })}
+                          style={{
+                            padding: "6px 12px",
+                            borderRadius: 6,
+                            border: "1px solid var(--edit)",
+                            background: "var(--surface)",
+                            color: "var(--edit)",
+                            cursor: "pointer",
+                            fontSize: 12,
+                            fontWeight: 700,
+                          }}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={deleteBook}
+                          style={{
+                            padding: "6px 12px",
+                            borderRadius: 6,
+                            border: "1px solid var(--danger)",
+                            background: "var(--surface)",
+                            color: "var(--danger)",
+                            cursor: "pointer",
+                            fontSize: 12,
+                            fontWeight: 700,
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </>
+                    ) : userEmail ? (
+                      <button
+                        onClick={() => openRequestPanel(b.id, b.title, b.author)}
+                        style={{
+                          padding: "6px 12px",
+                          borderRadius: 6,
+                          border: "1px solid var(--foreground)",
+                          background: "var(--foreground)",
+                          color: "var(--background)",
+                          cursor: "pointer",
+                          fontSize: 12,
+                          fontWeight: 700,
+                        }}
+                      >
+                        Request
+                      </button>
+                    ) : (
+                      <a
+                        href="/login"
+                        className="inline-flex min-h-11 items-center justify-center md:inline-block md:min-h-0"
+                        style={{
+                          padding: "6px 12px",
+                          borderRadius: 6,
+                          border: "1px solid var(--line)",
+                          background: "var(--secondary)",
+                          color: "var(--foreground)",
+                          textDecoration: "none",
+                          fontSize: 12,
+                          fontWeight: 700,
+                        }}
+                      >
+                        Login
+                      </a>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
