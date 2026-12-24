@@ -20,6 +20,12 @@ type Book = {
   owner_user_id: string;
 };
 
+const titleOrder = new Intl.Collator("ro", { sensitivity: "base", numeric: true });
+
+function sortTitle(title: string) {
+  return title.normalize("NFC").replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").replace(/\s+/g, " ").trim();
+}
+
 const PAGE_SIZE = 50;
 const favoritesKey = "romlibrary.favorites";
 
@@ -342,8 +348,34 @@ export default function BooksPage() {
 
       // Apply sorting
       if (sortBy === "title") {
-        query = query.order("title", { ascending: true });
-      } else if (sortBy === "author") {
+        // Sort all matches together so titles can move between pages.
+        const matches: Book[] = [];
+        const batchSize = 250;
+        query = query.order("id");
+        while (true) {
+          const { data, count, error } = await query
+            .range(matches.length, matches.length + batchSize - 1)
+            .abortSignal(controller.signal)
+            .overrideTypes<Book[], { merge: false }>();
+
+          if (controller.signal.aborted) return;
+          if (error) {
+            setError("Couldn’t load the books.");
+            setLoading(false);
+            return;
+          }
+          matches.push(...data);
+          if (!data.length || matches.length >= (count ?? Infinity)) break;
+        }
+
+        matches.sort((a, b) => titleOrder.compare(sortTitle(a.title), sortTitle(b.title)));
+        setBooks(matches.slice(from, to + 1));
+        setTotal(matches.length);
+        setLoading(false);
+        return;
+      }
+
+      if (sortBy === "author") {
         query = query.order("author", { ascending: true });
       } else if (sortBy === "genre") {
         query = query.order("category", { ascending: true });

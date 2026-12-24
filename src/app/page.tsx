@@ -99,28 +99,18 @@ export default function HomePage() {
     "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1600&q=70";
 
   return (
-    <main style={{ minHeight: "100vh", background: "#fafafa" }}>
-      <header
-        style={{
-          maxWidth: 1100,
-          margin: "0 auto",
-          padding: "18px 24px",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 12,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+    <main className="min-h-screen bg-[#fafafa] text-[#111] wrap-anywhere">
+      <header className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
           <img
             src="/arcs-logo.svg"
             alt="American Romanian Cultural Society"
-            style={{ height: 90, width: "auto", display: "block" }}
+            className="w-28 shrink-0 sm:w-44 lg:w-52"
           />
-          <div style={{ fontWeight: 800, color: "#111" }}>{title}</div>
+          <div className="font-extrabold leading-tight">{title}</div>
         </div>
 
-        <nav style={{ display: "flex", gap: 12, alignItems: "center" }}>
+        <nav className="flex w-full flex-wrap items-center justify-around gap-x-4 border-t border-gray-200 pt-1 lg:w-auto lg:max-w-1/2 lg:border-0 lg:pt-0 [&_a]:py-2.5 [&_button]:py-2.5">
           <a href="/books">Books</a>
           <a href="/give">Give</a>
 
@@ -135,7 +125,7 @@ export default function HomePage() {
         </nav>
       </header>
 
-      <section style={{ maxWidth: 1100, margin: "0 auto", padding: "0 24px 24px" }}>
+      <section className="mx-auto max-w-[1100px] px-4 pb-6 sm:px-6">
         <div
           style={{
             borderRadius: 18,
@@ -146,14 +136,14 @@ export default function HomePage() {
           }}
         >
           <div
+            className="px-4 py-8 sm:px-6 sm:py-13"
             style={{
-              padding: "52px 24px",
-              backgroundImage: `linear-gradient(90deg, rgba(0,0,0,.75), rgba(0,0,0,.25)), url(${heroImage})`,
+              backgroundImage: `linear-gradient(90deg, rgba(0,0,0,.75), rgba(0,0,0,.52)), url(${heroImage})`,
               backgroundSize: "cover",
               backgroundPosition: "center",
             }}
           >
-            <h1 style={{ margin: 0, fontSize: 44, letterSpacing: -0.5 }}>
+            <h1 className="text-[clamp(1.75rem,8vw,2.75rem)] leading-tight tracking-tight text-balance">
               {title}
             </h1>
 
