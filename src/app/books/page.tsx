@@ -22,8 +22,12 @@ type Book = {
 
 const titleOrder = new Intl.Collator("ro", { sensitivity: "base", numeric: true });
 
-function sortTitle(title: string) {
-  return title.normalize("NFC").replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").replace(/\s+/g, " ").trim();
+function cleanText(value: string) {
+  return value.normalize("NFC").replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "").replace(/\s+/g, " ").trim();
+}
+
+function searchText(value: string) {
+  return cleanText(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
 const PAGE_SIZE = 50;
@@ -72,8 +76,8 @@ type DetailsPanelState = {
 
 export default function BooksPage() {
   const [areas, setAreas] = useState<Area[]>([]);
-  const [books, setBooks] = useState<Book[]>([]);
-  const [total, setTotal] = useState<number>(0);
+  const [rows, setRows] = useState<Book[]>([]);
+  const [rowCount, setRowCount] = useState<number>(0);
 
   const [favorites, setFavorites] = useState<string[]>([]);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
@@ -246,6 +250,7 @@ export default function BooksPage() {
 
     // Refresh book list
     setPage(1);
+    setRetry(n => n + 1);
   }
 
   async function deleteBook() {
@@ -275,6 +280,7 @@ export default function BooksPage() {
 
     setDetailsPanel({ open: false, book: null, isEditing: false, editData: null, isSaving: false });
     setPage(1);
+    setRetry(n => n + 1);
   }
 
   useEffect(() => {
@@ -312,6 +318,19 @@ export default function BooksPage() {
     return () => controller.abort();
   }, [retry]);
 
+  const term = searchText(q);
+  const start = (page - 1) * PAGE_SIZE;
+  // Search and title sorting need all matching books before we split them into pages.
+  const offset = term || sortBy === "title" ? null : start;
+  const matches = useMemo(() => {
+    if (!term) return rows;
+    return rows.filter(book =>
+      searchText(book.title).includes(term) || searchText(book.author ?? "").includes(term)
+    );
+  }, [rows, term]);
+  const books = offset === null ? matches.slice(start, start + PAGE_SIZE) : rows;
+  const total = offset === null ? matches.length : rowCount;
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -320,14 +339,11 @@ export default function BooksPage() {
       setError(null);
 
       if (favoriteIds?.length === 0) {
-        setBooks([]);
-        setTotal(0);
+        setRows([]);
+        setRowCount(0);
         setLoading(false);
         return;
       }
-
-      const from = (page - 1) * PAGE_SIZE;
-      const to = from + PAGE_SIZE - 1;
 
       const fields =
         "id,title,author,publication_year,language,category,description,available_now,copies_total,area_id,created_at,owner_user_id";
@@ -340,41 +356,6 @@ export default function BooksPage() {
       if (areaId !== "all") query = query.eq("area_id", areaId);
       if (genre !== "all") query = query.eq("category", genre);
 
-      const term = q.trim();
-      if (term) {
-        const escaped = term.replace(/[%_]/g, "\\$&");
-        query = query.or(`title.ilike.%${escaped}%,author.ilike.%${escaped}%`);
-      }
-
-      // Apply sorting
-      if (sortBy === "title") {
-        // Sort all matches together so titles can move between pages.
-        const matches: Book[] = [];
-        const batchSize = 250;
-        query = query.order("id");
-        while (true) {
-          const { data, count, error } = await query
-            .range(matches.length, matches.length + batchSize - 1)
-            .abortSignal(controller.signal)
-            .overrideTypes<Book[], { merge: false }>();
-
-          if (controller.signal.aborted) return;
-          if (error) {
-            setError("Couldn’t load the books.");
-            setLoading(false);
-            return;
-          }
-          matches.push(...data);
-          if (!data.length || matches.length >= (count ?? Infinity)) break;
-        }
-
-        matches.sort((a, b) => titleOrder.compare(sortTitle(a.title), sortTitle(b.title)));
-        setBooks(matches.slice(from, to + 1));
-        setTotal(matches.length);
-        setLoading(false);
-        return;
-      }
-
       if (sortBy === "author") {
         query = query.order("author", { ascending: true });
       } else if (sortBy === "genre") {
@@ -386,29 +367,43 @@ export default function BooksPage() {
           .order("areas(state)", { nullsFirst: false })
           .order("title")
           .order("id");
-      } else {
-        // date (default)
+      } else if (sortBy === "date") {
         query = query.order("created_at", { ascending: false });
       }
+      if (sortBy !== "area") query = query.order("id");
 
-      const { data, error, count } = await query
-        .range(from, to)
-        .abortSignal(controller.signal)
-        .overrideTypes<Book[], { merge: false }>();
+      const loaded: Book[] = [];
+      const batchSize = offset === null ? 250 : PAGE_SIZE;
+      let totalRows = 0;
+      do {
+        const from = offset ?? loaded.length;
+        const { data, count, error } = await query
+          .range(from, from + batchSize - 1)
+          .abortSignal(controller.signal)
+          .overrideTypes<Book[], { merge: false }>();
 
-      if (controller.signal.aborted) return;
-      if (error) {
-        setError("Couldn’t load the books.");
-      } else {
-        setBooks(data ?? []);
-        setTotal(count ?? 0);
+        if (controller.signal.aborted) return;
+        if (error) {
+          setError("Couldn’t load the books.");
+          setLoading(false);
+          return;
+        }
+        loaded.push(...data);
+        totalRows = count ?? loaded.length;
+        if (!data.length) break;
+      } while (offset === null && loaded.length < totalRows);
+
+      if (sortBy === "title") {
+        loaded.sort((a, b) => titleOrder.compare(cleanText(a.title), cleanText(b.title)));
       }
+      setRows(loaded);
+      setRowCount(totalRows);
       setLoading(false);
     }
 
     loadBooks();
     return () => controller.abort();
-  }, [q, areaId, genre, onlyAvailable, page, sortBy, retry, favoriteIds]);
+  }, [offset, areaId, genre, onlyAvailable, sortBy, retry, favoriteIds]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -628,7 +623,7 @@ export default function BooksPage() {
           <input
             value={q}
             onChange={(e) => onChangeSearch(e.target.value)}
-            placeholder="e.g. Cărtărescu, Poetry…"
+            placeholder="Try Cartarescu or Cărtărescu"
             style={{
               display: "block",
               width: "100%",
