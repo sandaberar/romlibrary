@@ -39,6 +39,61 @@ function renderMarkdownVeryBasic(md: string) {
   );
 }
 
+type RecentBook = { id: string; title: string; author: string };
+
+function RecentBooks() {
+  const [books, setBooks] = useState<RecentBook[]>([]);
+
+  useEffect(() => {
+    let request: AbortController | undefined;
+
+    async function loadBooks() {
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      const { data } = await supabase
+        .from("books")
+        .select("id,title,author")
+        .eq("available_now", true)
+        .order("created_at", { ascending: false })
+        .order("id")
+        .limit(6)
+        .abortSignal(controller.signal);
+
+      if (!controller.signal.aborted && data) setBooks(data);
+    }
+
+    loadBooks();
+    window.addEventListener("focus", loadBooks);
+    return () => {
+      request?.abort();
+      window.removeEventListener("focus", loadBooks);
+    };
+  }, []);
+
+  if (!books.length) return null;
+
+  return (
+    <section className="my-7" aria-labelledby="recent-books">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 id="recent-books" className="text-xl font-bold">Recently added</h2>
+        <a href="/books" className="text-sm font-semibold underline underline-offset-4">View all books</a>
+      </div>
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {books.map(book => (
+          <li key={book.id}>
+            <a href={`/books?book=${encodeURIComponent(book.id)}`}
+              className="block h-full rounded-xl border border-gray-200 bg-white p-4 hover:border-gray-500 focus-visible:outline-2">
+              <span className="block font-bold">{book.title}</span>
+              <span className="mt-1 block text-sm text-gray-600">{book.author}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function HomePage() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
 
@@ -202,6 +257,8 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+
+        <RecentBooks />
 
         <section
           style={{
