@@ -74,6 +74,53 @@ type DetailsPanelState = {
   isSaving: boolean;
 };
 
+const bookFields =
+  "id,title,author,publication_year,language,category,description,available_now,copies_total,area_id,created_at,owner_user_id";
+
+function ShareBook({ book }: { book: Book }) {
+  const [message, setMessage] = useState("");
+  const [manualLink, setManualLink] = useState("");
+
+  async function share() {
+    const url = new URL("/books", window.location.origin);
+    url.searchParams.set("book", book.id);
+    setMessage("");
+    setManualLink("");
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: book.title, url: url.href });
+        return;
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setMessage("Link copied!");
+    } catch {
+      setManualLink(url.href);
+    }
+  }
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-3">
+      <button type="button" onClick={share}
+        className="cursor-pointer rounded-lg border border-[var(--line)] px-4 py-2.5 font-semibold">
+        Share book
+      </button>
+      <span role="status" className="text-sm">{message}</span>
+      {manualLink && (
+        <label className="w-full text-sm">
+          Copy this link
+          <input readOnly value={manualLink} onFocus={e => e.target.select()} className="mt-1 w-full rounded p-2" />
+        </label>
+      )}
+    </div>
+  );
+}
+
 export default function BooksPage() {
   const [areas, setAreas] = useState<Area[]>([]);
   const [rows, setRows] = useState<Book[]>([]);
@@ -140,6 +187,49 @@ export default function BooksPage() {
     editData: null,
     isSaving: false,
   });
+
+  const [linkMessage, setLinkMessage] = useState("");
+
+  function closeDetails() {
+    setDetailsPanel({ open: false, book: null, isEditing: false, editData: null, isSaving: false });
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("book")) {
+      url.searchParams.delete("book");
+      window.history.replaceState(window.history.state, "", url);
+    }
+  }
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("book");
+    if (id === null) return;
+    const controller = new AbortController();
+
+    // A shared book can be on another page or already on loan.
+    async function openBook() {
+      if (!id || !/^[a-zA-Z0-9_-]{1,100}$/.test(id)) {
+        setLinkMessage("This book link is invalid.");
+        return;
+      }
+      const { data, error } = await supabase
+        .from("books")
+        .select(bookFields)
+        .eq("id", id)
+        .abortSignal(controller.signal)
+        .maybeSingle();
+
+      if (controller.signal.aborted) return;
+      if (error || !data) {
+        setLinkMessage(error ? "Couldn’t open this book. Try refreshing the page." : "This book is no longer listed.");
+        return;
+      }
+      setDetailsPanel(current => current.open ? current : {
+        open: true, book: data, isEditing: false, editData: null, isSaving: false
+      });
+    }
+
+    openBook();
+    return () => controller.abort();
+  }, []);
 
   const areaById = useMemo(
     () => new Map(areas.map((a) => [a.id, `${a.name}, ${a.state}`])),
@@ -278,7 +368,7 @@ export default function BooksPage() {
       return;
     }
 
-    setDetailsPanel({ open: false, book: null, isEditing: false, editData: null, isSaving: false });
+    closeDetails();
     setPage(1);
     setRetry(n => n + 1);
   }
@@ -345,9 +435,7 @@ export default function BooksPage() {
         return;
       }
 
-      const fields =
-        "id,title,author,publication_year,language,category,description,available_now,copies_total,area_id,created_at,owner_user_id";
-      const columns = sortBy === "area" ? fields + ",areas(name,state)" : fields;
+      const columns = sortBy === "area" ? bookFields + ",areas(name,state)" : bookFields;
       let query = supabase.from("books").select(columns, { count: "exact" });
 
       // Apply filters
@@ -727,6 +815,7 @@ export default function BooksPage() {
       </div>
       {saveError && <p role="alert">Couldn’t save favorites. Check your browser’s storage settings.</p>}
 
+      {linkMessage && <p role="alert" className="mt-3">{linkMessage}</p>}
       <div role="status" style={{ marginTop: 10, fontSize: 13 }}>
         {loading ? "Loading books…" : !error && `${total} ${total === 1 ? "result" : "results"}`}
         {!userEmail && !error && " • Log in to request a book"}
@@ -886,7 +975,7 @@ export default function BooksPage() {
       {/* Details Modal */}
       {detailsPanel.open && detailsPanel.book ? (
         <div
-          onClick={() => setDetailsPanel({ open: false, book: null, isEditing: false, editData: null, isSaving: false })}
+          onClick={closeDetails}
           style={{
             position: "fixed",
             inset: 0,
@@ -921,7 +1010,7 @@ export default function BooksPage() {
                 )}
               </div>
               <button
-                onClick={() => setDetailsPanel({ open: false, book: null, isEditing: false, editData: null, isSaving: false })}
+                onClick={closeDetails}
                 style={{
                   border: "1px solid var(--line)",
                   background: "var(--surface)",
@@ -1179,6 +1268,8 @@ export default function BooksPage() {
                   )}
                 </div>
 
+                <ShareBook book={detailsPanel.book} />
+
                 <div style={{ display: "flex", gap: 10, marginTop: 20, borderTop: "1px solid var(--line)", paddingTop: 16 }}>
                   {isBookOwner ? (
                     <>
@@ -1213,10 +1304,10 @@ export default function BooksPage() {
                         Delete
                       </button>
                     </>
-                  ) : userEmail ? (
+                  ) : !detailsPanel.book.available_now ? null : userEmail ? (
                     <button
                       onClick={() => {
-                        setDetailsPanel({ open: false, book: null, isEditing: false, editData: null, isSaving: false });
+                        closeDetails();
                         openRequestPanel(detailsPanel.book!.id, detailsPanel.book!.title, detailsPanel.book!.author);
                       }}
                       style={{
